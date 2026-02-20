@@ -1,0 +1,118 @@
+-- Services
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+-- ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+ScreenGui.Name = "KairoXWinsChanger"
+ScreenGui.ResetOnSpawn = false
+
+-- Main Frame
+local MainFrame = Instance.new("Frame")
+MainFrame.Parent = ScreenGui
+MainFrame.Size = UDim2.new(0, 350, 0, 230)
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+MainFrame.BorderSizePixel = 0
+MainFrame.BackgroundTransparency = 1
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 18)
+
+-- Title
+local Title = Instance.new("TextLabel")
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, -40, 0, 45)
+Title.Position = UDim2.new(0, 20, 0, 15)
+Title.BackgroundTransparency = 1
+Title.Text = "kairoX wins changer"
+Title.TextColor3 = Color3.fromRGB(0, 255, 170)
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+
+-- TextBox
+local TextBox = Instance.new("TextBox")
+TextBox.Parent = MainFrame
+TextBox.Size = UDim2.new(0.8, 0, 0, 40)
+TextBox.Position = UDim2.new(0.1, 0, 0.38, 0)
+TextBox.BackgroundColor3 = Color3.fromRGB(35, 35, 50)
+TextBox.TextColor3 = Color3.new(1, 1, 1)
+TextBox.PlaceholderText = "Enter value..."
+TextBox.TextScaled = true
+TextBox.Font = Enum.Font.Gotham
+TextBox.BorderSizePixel = 0
+Instance.new("UICorner", TextBox).CornerRadius = UDim.new(0, 12)
+
+-- Button
+local Button = Instance.new("TextButton")
+Button.Parent = MainFrame
+Button.Size = UDim2.new(0.8, 0, 0, 45)
+Button.Position = UDim2.new(0.1, 0, 0.68, 0)
+Button.BackgroundColor3 = Color3.fromRGB(0, 200, 140)
+Button.Text = "change win" -- UPDATED
+Button.TextColor3 = Color3.new(1, 1, 1)
+Button.TextScaled = true
+Button.Font = Enum.Font.GothamBold
+Button.BorderSizePixel = 0
+Instance.new("UICorner", Button).CornerRadius = UDim.new(0, 15)
+
+-- Hover effect
+Button.MouseEnter:Connect(function()
+    TweenService:Create(Button,
+        TweenInfo.new(0.2),
+        { BackgroundColor3 = Color3.fromRGB(0, 255, 170) }
+    ):Play()
+end)
+
+Button.MouseLeave:Connect(function()
+    TweenService:Create(Button,
+        TweenInfo.new(0.2),
+        { BackgroundColor3 = Color3.fromRGB(0, 200, 140) }
+    ):Play()
+end)
+
+-- Fade‑in animation
+TweenService:Create(MainFrame,
+    TweenInfo.new(0.4),
+    { BackgroundTransparency = 0 }
+):Play()
+
+-- Dragging
+local dragging = false
+local dragStart
+local startPos
+
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+-- Button Click (Kick Yourself)
+Button.MouseButton1Click:Connect(function()
+    player:Kick("repost follow like comment wait 5 min to get whitelisted")
+end)
